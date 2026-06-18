@@ -23,6 +23,8 @@ hyperparams = {
 
 # Lets use Resnet-18 as the primary model
 class CustomResNet18(nn.Module):
+    """ResNet-18 classifier head configured for CIFAR-10-style class counts."""
+
     def __init__(self, num_classes):
         super().__init__()
         self.resnet18 = models.resnet18(weights=None)
@@ -51,6 +53,8 @@ class CustomResNet18(nn.Module):
 # summary(model, input_size=(16, 3, 32, 32))
 
 class LitCifarClassifier(L.LightningModule):
+    """Lightning module that owns CIFAR-10 training, validation, and W&B image logging."""
+
     def __init__(self,num_classes,samples,hyper_parameters) -> None:
         super().__init__()
         self.num_classes = num_classes
@@ -103,6 +107,8 @@ class LitCifarClassifier(L.LightningModule):
 
 
 def Littrain(hparams):
+    """Build the CIFAR data module, trainer, callbacks, and model for one training run."""
+
     #####################################################
     cdm = cifar_datamodule(batch_size=hparams['batch_size'])
     cdm.prepare_data()
