@@ -1,46 +1,105 @@
-# CIFAR-10 Classifier with PyTorch Lightning and Wandb Integration
+# Learning Lightning
 
-## Description
-This project implements a CIFAR-10 image classifier using a custom ResNet-18 model in PyTorch Lightning. It features integration with Weights & Biases (wandb) for experiment tracking and hyperparameter tuning.
+![Learning Lightning hero](assets/learning-lightning-hero.png)
 
-## Goal of the Project
-The primary objective of this project is to learn PyTorch Lightning from scratch and gain a thorough understanding of experiment tracking using Weights & Biases (wandb). The project aims to demonstrate:
-- How to effectively utilize PyTorch Lightning to build and train machine learning models.
-- The capabilities of wandb in experiment tracking, model performance visualization, and hyperparameter tuning.
-- Best practices in managing and monitoring machine learning experiments.
-This serves as a practical application to understand the nuances of modern ML frameworks and experiment tracking tools.
+Learning Lightning is a compact CIFAR-10 image-classification experiment built to learn
+the practical pieces of modern PyTorch training: a `LightningDataModule`, a
+`LightningModule`, checkpointing, Weights & Biases logging, and sweep-based
+hyperparameter exploration.
 
+The project trains a ResNet-18-style classifier from scratch on CIFAR-10 and logs both
+metrics and validation-image predictions to W&B so model behavior can be inspected while
+training.
 
-## Installation
-To install the necessary dependencies, run the following command:
+## What it does
+
+- Downloads and prepares CIFAR-10 with train/validation/test splits
+- Applies data augmentation to the training split
+- Trains a ResNet-18 classifier with PyTorch Lightning
+- Logs training loss, validation loss, validation accuracy, and sample predictions
+- Supports W&B sweeps through [`sweep.yaml`](sweep.yaml)
+- Includes the original experiment report as [`wandb_report.pdf`](wandb_report.pdf)
+
+## Why it matters
+
+Deep learning projects often become hard to compare once experiments multiply. This repo
+keeps the training loop small while introducing the habits that matter later: clean data
+modules, explicit hyperparameters, repeatable sweeps, checkpoints, and experiment
+tracking.
+
+It is best read as a learning project and reference implementation, not as a production
+CIFAR-10 benchmark.
+
+## Project map
+
+| Path | Purpose |
+|---|---|
+| [`train.py`](train.py) | Model definition, Lightning module, training loop, W&B logger |
+| [`dataloader.py`](dataloader.py) | CIFAR-10 Lightning data module and transforms |
+| [`sweep.yaml`](sweep.yaml) | W&B sweep configuration for learning rate, batch size, epochs, and optimizer |
+| [`wandb_report.pdf`](wandb_report.pdf) | Exported experiment report |
+| [`assets/`](assets/) | README presentation assets |
+
+## Limitations
+
+- There is no pinned dependency file yet, so exact environment reproduction depends on
+  installing compatible current versions.
+- CIFAR-10 is downloaded at runtime into `./data`.
+- W&B logging requires an authenticated W&B account unless you change the logger setup.
+- The sweep configuration is preserved as originally written; review the metric goal
+  before launching a long sweep.
+- There is no formal test suite in this repository.
+
+## Run locally
+
+<details>
+<summary><strong>Install dependencies</strong></summary>
+
+Create a Python environment and install the project dependencies:
+
 ```bash
-pip install pytorch-lightning torchvision torchmetrics wandb
+python -m venv .venv
+source .venv/bin/activate
+pip install torch torchvision lightning torchmetrics torchinfo wandb
 ```
-## Usage
-The main script for training the model is train.py. It sets up the CIFAR-10 data module, model, and training logic.
 
-## Training the model
-To run the training script, execute:
+Log in to W&B if you want online experiment tracking:
+
+```bash
+wandb login
+```
+
+</details>
+
+<details>
+<summary><strong>Train the baseline model</strong></summary>
 
 ```bash
 python train.py
 ```
-This will start a training session with the default hyperparameters and log metrics to wandb.
 
-## Using Wandb Sweeps
+The first run downloads CIFAR-10 into `./data`. Training logs are written through the
+W&B logger, and checkpoints are managed by Lightning.
 
-To perform hyperparameter tuning with wandb sweeps, first create a sweep configuration file (sweep.yaml) and then initialize the sweep:
+</details>
+
+<details>
+<summary><strong>Run the sweep</strong></summary>
 
 ```bash
 wandb sweep sweep.yaml
-wandb agent [SWEEP_ID]
+wandb agent <SWEEP_ID>
 ```
 
-## Additional Resources
-- Wandb report link: [report](https://wandb.ai/thecr7guy3/Learnin_lightnin/reports/Image-classification-using-PyTorch-Lightning-and-Wandb--Vmlldzo1OTY4MDM1)
+Replace `<SWEEP_ID>` with the ID printed by W&B after creating the sweep.
 
-## Contributing
-Contributions to this project are welcome. Please fork the repository and open a pull request with your changes.
+</details>
 
+## Related report
 
+The original W&B report is available online:
+[Image classification using PyTorch Lightning and W&B](https://wandb.ai/thecr7guy3/Learnin_lightnin/reports/Image-classification-using-PyTorch-Lightning-and-Wandb--Vmlldzo1OTY4MDM1)
 
+## Author
+
+Created by [Maniraj Sai Adapa](https://github.com/thecr7guy2).

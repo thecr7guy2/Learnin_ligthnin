@@ -6,6 +6,8 @@ from torch.utils.data import random_split, DataLoader
 
 
 class cifar_datamodule(pl.LightningDataModule):
+    """Lightning data module that downloads CIFAR-10 and exposes train/val/test loaders."""
+
     def __init__(self,data_dir:str= "./data",batch_size=64) :
         super().__init__()
         self.data_dir = data_dir
